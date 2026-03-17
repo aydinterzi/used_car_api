@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ucuz Arabalar - Ortalamanın Altında Fiyatlı İlanlar</title>
+  <meta name="description" content="Piyasa ortalamasının altında fiyatlı ikinci el araba ilanları. Ucuz fırsatlar.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Ucuz Arabalar</h1>
+    <p>Ortalamanın %15 altında fiyatlı ilanlar</p>
+    <a href="index.html">← Ana sayfa</a>
+  </header>
+  <main>
+    <section id="listings">
+      <h2>Undervalued İlanlar</h2>
+      <p id="loading">Yükleniyor...</p>
+      <div id="content" style="display:none"></div>
+    </section>
+  </main>
+  <script>
+    const API_BASE = window.API_BASE || '';
+    const API_KEY = window.API_KEY || '';
+    async function load() {
+      try {
+        const headers = {};
+        if (API_KEY) headers['X-API-Key'] = API_KEY;
+        const r = await fetch(`${API_BASE}/undervalued?threshold=0.85`, { headers });
+        const data = await r.json();
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+        const div = document.getElementById('content');
+        if (!data.listings?.length) {
+          div.innerHTML = '<p>Henüz veri yok.</p>';
+          return;
+        }
+        div.innerHTML = data.listings.map(l => `
+          <div class="listing-card">
+            <h3>${l.title || l.brand + ' ' + l.model}</h3>
+            <p class="price">${l.price?.toLocaleString('tr-TR')} TL</p>
+            <p>${l.year || '-'} • ${l.km ? (l.km/1000) + ' bin km' : '-'}</p>
+            <a href="${l.url}" target="_blank">İlanı Gör</a>
+          </div>
+        `).join('');
+      } catch (e) {
+        document.getElementById('loading').textContent = 'Veri yüklenemedi.';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

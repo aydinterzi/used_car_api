@@ -1,0 +1,21 @@
+# FastAPI & Server
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+
+# Database
+supabase==2.10.0
+asyncpg==0.30.0
+
+# Scraping
+playwright==1.49.1
+
+# Validation & Config
+pydantic[email]==2.10.3
+pydantic-settings==2.6.1
+
+# Stripe
+stripe==11.3.0
+
+# Utils
+python-dotenv==1.0.1
+httpx>=0.26,<0.28

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMW 320i Fiyatları - İkinci El Piyasa Analizi</title>
+  <meta name="description" content="BMW 320i ikinci el ortalama fiyat, min-max fiyat aralığı ve piyasa verileri.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>BMW 320i Fiyatları</h1>
+    <p>İkinci el piyasa verileri</p>
+    <a href="index.html">← Ana sayfa</a>
+  </header>
+  <main>
+    <section id="stats" class="api-info">
+      <h2>Ortalama Fiyat</h2>
+      <p id="loading">Yükleniyor...</p>
+      <div id="content" style="display:none">
+        <p><strong>Ortalama:</strong> <span id="avg"></span> TL</p>
+        <p><strong>Min:</strong> <span id="min"></span> TL</p>
+        <p><strong>Max:</strong> <span id="max"></span> TL</p>
+        <p><strong>Örnek sayısı:</strong> <span id="count"></span></p>
+      </div>
+    </section>
+    <p class="note">Veriler API'den çekilir. API key gerekebilir.</p>
+  </main>
+  <script>
+    const API_BASE = window.API_BASE || '';
+    const API_KEY = window.API_KEY || '';
+    async function load() {
+      try {
+        const headers = {};
+        if (API_KEY) headers['X-API-Key'] = API_KEY;
+        const r = await fetch(`${API_BASE}/average-price?brand=BMW&model=320i`, { headers });
+        const data = await r.json();
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+        document.getElementById('avg').textContent = data.avg_price?.toLocaleString('tr-TR') || '-';
+        document.getElementById('min').textContent = data.min_price?.toLocaleString('tr-TR') || '-';
+        document.getElementById('max').textContent = data.max_price?.toLocaleString('tr-TR') || '-';
+        document.getElementById('count').textContent = data.sample_count || 0;
+      } catch (e) {
+        document.getElementById('loading').textContent = 'Veri yüklenemedi. API çalışıyor mu?';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
