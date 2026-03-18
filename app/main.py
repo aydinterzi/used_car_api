@@ -2,6 +2,10 @@
 
 from pathlib import Path
 
+from dotenv import load_dotenv
+load_dotenv()
+
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -70,3 +74,19 @@ def root():
 def health():
     """Health check."""
     return {"status": "ok"}
+
+
+@app.get("/health/db")
+def health_db():
+    """Check database connectivity."""
+    try:
+        from app.database import get_db
+        db = get_db()
+        db.table("api_keys").select("id").limit(1).execute()
+        return {"status": "ok", "database": "connected"}
+    except Exception as e:
+        from fastapi.responses import JSONResponse
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "database": str(e)},
+        )

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiyatlar - Turkey Used Car API</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pricing-grid { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; margin: 2rem 0; }
+    .plan-card { border: 2px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; min-width: 220px; text-align: center; }
+    .plan-card.pro { border-color: #2563eb; background: #eff6ff; }
+    .plan-card h3 { margin: 0 0 0.5rem; }
+    .plan-card .price { font-size: 1.5rem; font-weight: 700; color: #059669; }
+    .plan-card ul { text-align: left; margin: 1rem 0; padding-left: 1.25rem; }
+    .plan-card button { width: 100%; padding: 0.75rem; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+    .plan-card button:hover { background: #1d4ed8; }
+    .plan-card.free button { background: #6b7280; }
+    .plan-card.free button:hover { background: #4b5563; }
+    .checkout-form { max-width: 400px; margin: 2rem auto; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .checkout-form input { width: 100%; padding: 0.5rem; margin: 0.5rem 0; box-sizing: border-box; }
+    .checkout-form button { width: 100%; padding: 0.75rem; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    .error { color: #dc2626; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Turkey Used Car API</h1>
+    <p>İkinci el araba fiyat verileri</p>
+    <a href="index.html">← Ana sayfa</a>
+  </header>
+  <main>
+    <section>
+      <h2>Planlar</h2>
+      <div class="pricing-grid">
+        <div class="plan-card free">
+          <h3>Free</h3>
+          <p class="price">₺0/ay</p>
+          <ul>
+            <li>100 istek/gün</li>
+            <li>API key</li>
+            <li>E-posta ile kayıt</li>
+          </ul>
+          <a href="/docs"><button>Ücretsiz Başla</button></a>
+          <p style="font-size:0.85rem; margin-top:0.5rem;">Kayıt: POST /auth/register</p>
+        </div>
+        <div class="plan-card">
+          <h3>Basic</h3>
+          <p class="price">$19/ay</p>
+          <ul>
+            <li>5.000 istek/ay</li>
+            <li>Ortalama fiyat</li>
+            <li>Fiyat geçmişi</li>
+          </ul>
+          <button onclick="showCheckout('basic')">Abone Ol</button>
+        </div>
+        <div class="plan-card pro">
+          <h3>Pro</h3>
+          <p class="price">$79/ay</p>
+          <ul>
+            <li>20.000 istek/ay</li>
+            <li>Tüm özellikler</li>
+            <li>Öncelikli destek</li>
+          </ul>
+          <button onclick="showCheckout('pro')">Abone Ol</button>
+        </div>
+      </div>
+    </section>
+    <div id="checkoutSection" class="checkout-form" style="display:none;">
+      <h3>Ödeme</h3>
+      <p>E-posta adresinizi girin, Stripe ödeme sayfasına yönlendirileceksiniz.</p>
+      <input type="email" id="checkoutEmail" placeholder="ornek@email.com" required>
+      <input type="hidden" id="checkoutPlan">
+      <button onclick="goToCheckout()">Stripe ile Öde</button>
+      <p id="checkoutError" class="error"></p>
+    </div>
+  </main>
+  <script>
+    const API_BASE = window.API_BASE || '';
+    let selectedPlan = '';
+
+    function showCheckout(plan) {
+      selectedPlan = plan;
+      document.getElementById('checkoutPlan').value = plan;
+      document.getElementById('checkoutSection').style.display = 'block';
+      document.getElementById('checkoutError').textContent = '';
+    }
+
+    async function goToCheckout() {
+      const email = document.getElementById('checkoutEmail').value.trim();
+      if (!email) {
+        document.getElementById('checkoutError').textContent = 'E-posta girin.';
+        return;
+      }
+      const baseUrl = window.location.origin;
+      const base = window.location.origin;
+      const successUrl = base + '/seo/success.html';
+      const cancelUrl = base + '/seo/pricing.html';
+      try {
+        const r = await fetch(API_BASE + '/billing/checkout?success_url=' + encodeURIComponent(successUrl) + '&cancel_url=' + encodeURIComponent(cancelUrl), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, plan: selectedPlan }),
+        });
+        const data = await r.json();
+        if (data.url) {
+          window.location.href = data.url;
+        } else {
+          document.getElementById('checkoutError').textContent = data.error || 'Bir hata oluştu.';
+        }
+      } catch (e) {
+        document.getElementById('checkoutError').textContent = 'Bağlantı hatası.';
+      }
+    }
+  </script>
+</body>
+</html>

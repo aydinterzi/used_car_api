@@ -19,32 +19,38 @@ class RegisterRequest(BaseModel):
 @router.post("/register", response_model=RegisterResponse)
 def register(request: RegisterRequest):
     """Register and get a free API key."""
-    db = get_db()
-    # Generate API key
+    try:
+        db = get_db()
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
     raw_key = f"ucar_{secrets.token_urlsafe(32)}"
     key_hash = hashlib.sha256(raw_key.encode()).hexdigest()
     key_prefix = raw_key[:12]
 
-    # Check if email already has a key
-    existing = (
-        db.table("api_keys")
-        .select("id")
-        .eq("email", request.email)
-        .execute()
-    )
-    if existing.data and len(existing.data) > 0:
-        # Return existing key - we don't store raw key, so we can't return it
-        # For MVP: allow multiple keys per email
-        pass
+    try:
+        existing = (
+            db.table("api_keys")
+            .select("id")
+            .eq("email", request.email)
+            .execute()
+        )
+        if existing.data and len(existing.data) > 0:
+            pass
 
-    db.table("api_keys").insert(
-        {
-            "key_hash": key_hash,
-            "key_prefix": key_prefix,
-            "plan": "free",
-            "email": request.email,
-        }
-    ).execute()
+        db.table("api_keys").insert(
+            {
+                "key_hash": key_hash,
+                "key_prefix": key_prefix,
+                "plan": "free",
+                "email": request.email,
+            }
+        ).execute()
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database error: {str(e)}. Ensure api_keys table exists (run init_db.sql).",
+        )
 
     return RegisterResponse(
         api_key=raw_key,
